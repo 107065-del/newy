@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>股市新手村</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a0d12">
+<meta name="claude:search" content="股市新手村是一款手機上玩的台股闖關教學遊戲。玩家用虛擬本金學下單、交易成本、K線、漲跌停、停損與分散風險，最後做模擬實戰。公司與股價皆為虛構。">
+<style>
+:root{color-scheme:dark;--bg:#0a0d12;--card:#121821;--ink:#e6ebf2;--mute:#7d8899;--line:#232c3a;--accent:#f0b429;--up:#ff4d57;--down:#1fc77e;--gold:#f0b429;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,"PingFang TC","Noto Sans TC",sans-serif}
+#app{max-width:460px;margin:0 auto;padding:0 10px 40px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{display:flex;align-items:center;gap:10px;margin:0 -10px 8px;padding:8px 10px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+.top h1,.top h2{margin:0;font-size:16px;flex:1}.top .mute{font-family:var(--mono)}
+h2{font-size:17px;margin:4px 0 8px}p{margin:8px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:12px;margin:8px 0}
+button{font:inherit;color:inherit;background:#1a2230;border:1px solid #303b4d;border-radius:4px;padding:10px 12px;min-height:44px;cursor:pointer}
+.top button{min-height:36px;padding:4px 10px}
+button.p{background:var(--accent);border-color:var(--accent);color:#14100a;font-weight:700}
+button.buy{background:#c9333d;border-color:#c9333d;color:#fff;font-weight:700}
+button.sell{background:#138a58;border-color:#138a58;color:#fff;font-weight:700}
+button.w{width:100%;margin-top:8px}button:disabled{opacity:.35;cursor:default}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.dock{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);margin:0 -10px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))}
+.mute{color:var(--mute);font-size:12px}.up{color:var(--up)}.down{color:var(--down)}
+.big{font:700 32px/1.3 var(--mono);font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:8px 0}
+.stats div{background:var(--card);padding:8px}.stats b{display:block;font:700 15px var(--mono)}
+.th,.level{display:grid;grid-template-columns:34px 1fr 76px;gap:8px;align-items:center}
+.th{padding:4px 10px;color:var(--mute);font-size:12px;border-bottom:1px solid var(--line)}
+.th span:last-child{text-align:right}
+.level{width:100%;text-align:left;background:var(--card);border:0;border-bottom:1px solid var(--line);border-radius:0}
+.num{font:700 14px var(--mono);color:var(--accent)}
+.st{text-align:right}.stars{color:var(--gold);letter-spacing:1px}
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:13px}td{padding:5px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent)}
+svg{display:block;width:100%;height:auto;background:#080b0f;border:1px solid var(--line);margin-bottom:6px}
+svg text{font-family:var(--mono)}
+.msg{border-left:3px solid var(--accent)}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);z-index:3;padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs div{display:flex;max-width:460px;margin:0 auto}.tabs div button{flex:1;border:0;border-radius:0;background:none;color:var(--mute);min-height:52px;padding:4px}
+.tabs div button.on{color:var(--accent);box-shadow:inset 0 2px var(--accent);font-weight:700}
+.tabs .nd{display:block;width:calc(100% - 20px);max-width:440px;margin:8px auto 4px}
+body.hasTabs #app{padding-bottom:150px}
+.q{display:grid;grid-template-columns:1fr 90px 84px;gap:8px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:var(--card);font-variant-numeric:tabular-nums}
+.q>span:nth-child(2){text-align:right;font:700 16px var(--mono)}.chip{text-align:center;border-radius:3px;font:700 13px var(--mono);padding:4px 0;color:#fff}.chip.u{background:#c9333d}.chip.d{background:#138a58}
+.seg{display:flex;gap:4px;margin:6px 0}.seg button{flex:1;min-width:0;padding:6px 2px;min-height:38px;font-size:13px}.seg button.on{border-color:var(--accent);color:var(--accent)}
+label{display:block;margin-top:8px;font-size:12px;color:var(--mute)}input[type=number]{display:block;width:100%;background:#080b0f;color:var(--ink);border:1px solid #303b4d;border-radius:4px;padding:8px;font:16px var(--mono)}
+.od{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:13px}
+.bd{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.bd span{border:1px solid var(--line);color:var(--mute);border-radius:3px;padding:3px 8px;font-size:12px;opacity:.55}.bd span.got{border-color:var(--gold);color:var(--gold);opacity:1}
+select{display:block;width:100%;background:#080b0f;color:var(--ink);border:1px solid #303b4d;border-radius:4px;padding:8px;font:15px system-ui}a{color:var(--accent)}
+.tag{font-size:12px;border:1px solid var(--accent);color:var(--accent);padding:0 5px;border-radius:3px}
+.gl td{vertical-align:top;font-family:system-ui,sans-serif}.gl td:first-child{white-space:nowrap;padding-right:10px}.gl td:last-child{text-align:left}
+.big small{font-size:15px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+"use strict";
+const KEY='stockvillage-v1';
+let save={stars:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.stars)save=s}catch(e){}
+const app=document.getElementById('app');
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fmt=n=>Math.round(n).toLocaleString('zh-TW');
+const px=n=>n.toFixed(2);
+const fee=(a,odd)=>Math.max(odd?1:20,Math.floor(a*0.001425));
+const tax=a=>Math.floor(a*0.003);
+const cls=n=>n>0?'up':n<0?'down':'';
+const sign=n=>(n>0?'+':'')+fmt(n);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+let current=null,mistakes=0;
+
+function view(html){document.body.classList.remove('hasTabs');app.innerHTML=html;window.scrollTo(0,0)}
+function on(id,fn){const e=document.getElementById(id);if(e)e.onclick=fn}
+function head(t){return `<div class="top"><button id="home" aria-label="回地圖">‹</button><h2>${t}</h2><span class="mute">${current+1}/${LEVELS.length}</span></div>`}
+function bindHome(){on('home',home)}
+function note(text){const m=document.getElementById('msg');if(m){m.className='card msg';m.innerHTML=text;m.scrollIntoView({block:'center'})}}
+
+function home(){
+  current=null;
+  const total=Object.values(save.stars).reduce((a,b)=>a+b,0);
+  const done=LEVELS.filter((l,i)=>save.stars[i]).length;
+  tab='course';redraw=home;
+  shell('股市新手村',`<div class="stats"><div><span class="mute">已過關</span><b>${done}/${LEVELS.length}</b></div><div><span class="mute">星星</span><b class="stars">${total}/${LEVELS.length*3}</b></div><div><span class="mute">完成度</span><b>${Math.round(done/LEVELS.length*100)}%</b></div></div>
+  <div class="th"><span>關</span><span>課程</span><span>成績</span></div>
+  ${LEVELS.map((l,i)=>{const s=save.stars[i]||0,open=i===0||save.stars[i-1];
+    return `<button class="level" data-i="${i}" ${open?'':'disabled'}><span class="num">0${i+1}</span><span><b>${l.name}</b><br><span class="mute">${l.sub}</span></span><span class="st">${open?`<span class="stars">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span>`:'<span class="mute">未解鎖</span>'}</span></button>`}).join('')}
+  <p class="mute">用虛擬的錢學台股。公司和股價都是虛構的，不是投資建議。</p>
+  <button class="w" id="reset">清除課程進度</button>`);
+  app.querySelectorAll('.level').forEach(b=>b.onclick=()=>lesson(+b.dataset.i));
+  let armed=false;
+  document.getElementById('reset').onclick=e=>{if(!armed){armed=true;e.target.textContent='再按一次，清除所有進度';return}save={stars:{}};persist();home()};
+}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
+function lesson(i,page=0){
+  current=i;mistakes=0;const l=LEVELS[i];
+  view(head(l.name)+`<div class="card">${l.pages[page]}</div><p class="mute">課程 ${page+1} / ${l.pages.length}</p>
+  <button class="p w" id="next">${page<l.pages.length-1?'下一頁':'開始挑戰'}</button>`);
+  bindHome();on('next',()=>page<l.pages.length-1?lesson(i,page+1):l.play());
+}
+function win(summary,stars){
+  if(stars===undefined)stars=Math.max(1,3-mistakes);
+  const i=current;save.stars[i]=Math.max(save.stars[i]||0,stars);persist();
+  view(`<div class="card" style="text-align:center"><div class="big stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div><h2>過關！</h2></div>
+  <div class="card">${summary}</div>
+  ${i<LEVELS.length-1?'<button class="p w" id="nx">下一關</button>':''}<button class="w" id="again">再玩一次</button><button class="w" id="home">回地圖</button>`);
+  on('nx',()=>lesson(i+1));on('again',()=>lesson(i));bindHome();
+}
+
+/* 選擇題引擎 */
+function quiz(title,qs,summary,n=0){
+  const q=qs[n];
+  view(head(title)+`<p class="mute">第 ${n+1} / ${qs.length} 題</p><div class="card">${q.q}</div>
+  ${q.a.map((a,k)=>`<button class="w" data-k="${k}">${a}</button>`).join('')}<div id="msg"></div>`);
+  bindHome();
+  app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{
+    if(+b.dataset.k!==q.ok){mistakes++;b.disabled=true;note('再想想。'+q.hint);return}
+    app.querySelectorAll('[data-k]').forEach(x=>x.disabled=true);b.className='w p';
+    note(`答對了！${q.why}<button class="p w" id="go">繼續</button>`);
+    on('go',()=>n<qs.length-1?quiz(title,qs,summary,n+1):win(summary));
+  });
+}
+
+/* K 線圖 */
+function chart(bars,lines=[]){
+  const W=340,H=190,PH=140,R=48,all=bars.flatMap(b=>[b.h,b.l]).concat(lines.map(l=>l.v));
+  const hi=Math.max(...all)*1.01,lo=Math.min(...all)*0.99,y=v=>14+(hi-v)/(hi-lo)*(PH-18);
+  const step=(W-R-4)/Math.max(bars.length,12),X=i=>2+i*step+step/2;
+  const vol=b=>(b.h-b.l)/b.o+Math.abs(b.c-b.o)/b.o,vm=Math.max(...bars.map(vol));
+  let o='';
+  for(let k=0;k<4;k++){const v=hi-(hi-lo)*k/3,yy=y(v);o+=`<line x1="0" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="#1b2330"/><text x="${W-3}" y="${yy+3}" text-anchor="end" font-size="10" fill="var(--mute)">${px(v)}</text>`}
+  bars.forEach((b,i)=>{const x=X(i),c=b.c>=b.o?'var(--up)':'var(--down)',vh=vol(b)/vm*32;
+    o+=`<line x1="${x}" x2="${x}" y1="${y(b.h)}" y2="${y(b.l)}" stroke="${c}"/><rect x="${x-step*.34}" width="${step*.68}" y="${y(Math.max(b.o,b.c))}" height="${Math.max(1.5,Math.abs(y(b.o)-y(b.c)))}" fill="${c}"/><rect x="${x-step*.34}" width="${step*.68}" y="${H-vh}" height="${vh}" fill="${c}" opacity=".55"/>`});
+  const ma=bars.map((b,i)=>i<4?null:`${X(i)},${y(bars.slice(i-4,i+1).reduce((a,q)=>a+q.c,0)/5)}`).filter(Boolean);
+  if(ma.length>1)o+=`<polyline points="${ma.join(' ')}" fill="none" stroke="var(--accent)" stroke-width="1.2"/><text x="4" y="11" font-size="10" fill="var(--accent)">MA5</text>`;
+  lines.forEach(l=>o+=`<line x1="0" x2="${W-R}" y1="${y(l.v)}" y2="${y(l.v)}" stroke="#8fa3c0" stroke-dasharray="4 3"/><text x="${W-R-3}" y="${y(l.v)-3}" text-anchor="end" font-size="10" fill="#8fa3c0">${l.t} ${px(l.v)}</text>`);
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="股價K線與成交量圖">${o}</svg>`;
+}
+/* 影線長度由價格決定，重畫時不會跳動 */
+const wick=v=>.002+(Math.abs(Math.sin(v*12.9898))*.01);
+function bar(o,c){return{o,c,h:Math.max(o,c)*(1+wick(o+c)),l:Math.min(o,c)*(1-wick(o*2+c))}}
+function series(closes){return closes.map((c,i)=>bar(i?closes[i-1]:c*.99,c))}
+
+/* 第1關：下單 */
+function play1(){
+  let cash=100000;const hold={food:0,chip:0};
+  const S={food:{n:'晨光食品',p:58},chip:{n:'雲峰晶片',p:1200}};
+  function draw(){
+    view(head('買下第一筆股票')+`<div class="card"><b>任務</b><br>① 買 <b>1 張</b> 晨光食品<br>② 再用零股買 <b>10 股以上</b> 雲峰晶片<br><span class="mute">可用現金</span><div class="big">$${fmt(cash)}</div></div>
+    ${Object.entries(S).map(([k,s])=>`<div class="card"><b>${s.n}</b>　股價 ${px(s.p)}<br><span class="mute">持有 ${fmt(hold[k])} 股</span>
+    <div class="row"><button class="buy" data-s="${k}" data-q="1000">買 1 張</button><button class="buy" data-s="${k}" data-q="10">買 10 股</button></div></div>`).join('')}<div id="msg"></div><button class="w" id="redo">重來</button>`);
+    bindHome();on('redo',play1);
+    app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{
+      const k=b.dataset.s,q=+b.dataset.q,a=S[k].p*q,f=fee(a,q<1000),t=a+f;
+      if(t>cash){mistakes++;note(`錢不夠！這筆要 <b>$${fmt(t)}</b>。一張是 1,000 股，股價要乘以 1,000。`);return}
+      cash-=t;hold[k]+=q;draw();
+      note(`成交！${fmt(q)} 股 × ${px(S[k].p)} = $${fmt(a)}，手續費 $${fmt(f)}。`);
+      if(hold.food>=1000&&hold.chip>=10){app.querySelectorAll('[data-s]').forEach(x=>x.disabled=true);
+        note(`任務完成！<button class="p w" id="go">看結果</button>`);
+        on('go',()=>win('你學會了：<br>・1 張 = 1,000 股<br>・股價 × 股數 = 成交金額，另外要付手續費<br>・買不起整張時，可以買零股<br>・真實台股是成交後第 2 個營業日（T+2）扣款，帳戶錢不夠會變成違約交割'))}
+    });
+  }
+  draw();
+}
+
+/* 第2關：成本 */
+function play2(){
+  const path=[50,50.2,49.8,50.25,50.6,51.2,51.8];let d=0;const q=1000,buy=50,cost=buy*q+fee(buy*q);
+  function draw(){
+    const p=path[d],v=p*q,net=v-fee(v)-tax(v)-cost;
+    view(head('賺價差，也要算成本')+`<div class="card">你在 <b>50.00</b> 買了 1 張晨光食品。<br><b>任務：扣掉成本後「真的賺錢」再賣出。</b></div>
+    <div class="card">${chart(series(path.slice(0,d+1)),[{v:50,t:'買進價'}])}<span class="mute">第 ${d+1} 天收盤</span><div class="big ${cls(p-buy)}">${px(p)}</div>
+    <table><tr><td>買進成本（含手續費）</td><td>$${fmt(cost)}</td></tr><tr><td>現在賣出金額</td><td>$${fmt(v)}</td></tr><tr><td>賣出手續費</td><td>−$${fmt(fee(v))}</td></tr><tr><td>證交稅 0.3%</td><td>−$${fmt(tax(v))}</td></tr><tr><td><b>實際損益</b></td><td class="${cls(net)}"><b>${sign(net)}</b></td></tr></table></div>
+    <div class="dock row"><button class="sell" id="sell">賣出</button><button id="wait" ${d===path.length-1?'disabled':''}>等下一天</button></div><div id="msg"></div>`);
+    bindHome();on('wait',()=>{d++;draw()});
+    on('sell',()=>{if(net<=0){mistakes++;note(`先別賣！現在賣的實際損益是 <b>${sign(net)}</b> 元。股價比買進價高，也可能還在賠錢。`);return}
+      win(`你實際賺了 <b class="up">${sign(net)}</b> 元。<br><br>・買和賣各收一次手續費（公定上限 0.1425%，券商常有折扣）<br>・賣股票另付證交稅 0.3%（ETF 是 0.1%）<br>・一般股票來回成本約 0.585%，股價要漲超過這個幅度才回本`)});
+  }
+  draw();
+}
+
+/* 第3關：K線 */
+function candle(o,c,h,l){return chart([{o,c,h,l}])}
+function play3(){
+  quiz('看懂 K 線',[
+    {q:candle(100,106,108,98)+'這根紅 K 代表什麼？',a:['收盤價比開盤價高','收盤價比開盤價低','今天一定比昨天漲'],ok:0,hint:'台股紅色是「收高於開」。',why:'紅 K＝收盤高於開盤。它是跟當天開盤比，不是跟昨天比。'},
+    {q:candle(105,99,107,97)+'開盤 105、收盤 99、最高 107、最低 97。上影線的頂端是多少？',a:['105','107','99'],ok:1,hint:'影線的端點是當天的極端價格。',why:'上影線頂端是最高價，下影線底端是最低價。'},
+    {q:candle(100,101,112,99)+'很長的上影線通常表示？',a:['盤中衝高後被賣壓打下來','明天一定大漲','當天沒有人交易'],ok:0,hint:'價格到過高點，最後收在哪裡？',why:'高點守不住，代表上面有賣壓。但單一根 K 線無法保證明天走勢。'}
+  ],'K 線四個價格：開、高、低、收。<br>紅 K 收高於開，綠 K 收低於開（美股常見配色剛好相反）。');
+}
+
+/* 第4關：漲跌停 */
+function play4(){
+  quiz('漲跌停與追高',[
+    {q:'昨天收盤 80 元，今天最高可以漲到多少？',a:['84 元','88 元','96 元'],ok:1,hint:'台股一般股票單日漲跌幅上限是 10%。',why:'80 × 1.1 = 88 元。'},
+    {q:'同一檔股票，今天最低可以跌到多少？',a:['72 元','75 元','沒有下限'],ok:0,hint:'下跌也是 10%。',why:'80 × 0.9 = 72 元。跌停時想賣，可能排隊也賣不掉。'},
+    {q:'群組有人說：「這檔有內線，已經漲停三天，快追！」你會？',a:['馬上全部資金買進','借錢買，機會難得','不照做，先查公開資訊，懷疑是詐騙'],ok:2,hint:'誰會好心把賺錢內線告訴陌生人？',why:'「保證賺」「內線」「老師帶單」是常見詐騙話術。在台灣有疑問可撥 165 反詐騙專線。'}
+  ],'・漲跌幅限制 10%，但連續跌停時虧損仍會一直累積<br>・聽到明牌先懷疑');
+}
+
+/* 第5關：停損 */
+function play5(){
+  const path=[100,102,99,96,91,86,80,72,66];let d=0,stop=8,held=0;
+  function setup(){
+    view(head('先想好何時認賠')+`<div class="card">你即將在 100 元買進 1 張 <b>星河遊戲</b>。買之前，先決定停損點。<div class="big"><span id="v">${stop}</span>%</div><input type="range" id="r" min="3" max="20" value="${stop}" aria-label="停損百分比"><p>跌到 <b id="at">${px(100-stop)}</b> 元就賣出</p></div><button class="p w" id="go">買進</button>`);
+    bindHome();document.getElementById('r').oninput=e=>{stop=+e.target.value;document.getElementById('v').textContent=stop;document.getElementById('at').textContent=px(100-stop)};on('go',draw);
+  }
+  function draw(){
+    const p=path[d],line=100-stop,hit=p<=line;
+    view(head('先想好何時認賠')+`<div class="card">${chart(series(path.slice(0,d+1)),[{v:line,t:'停損'}])}<span class="mute">第 ${d+1} 天</span><div class="big ${cls(p-100)}">${px(p)}</div>帳面損益 <b class="${cls(p-100)}">${sign((p-100)*1000)}</b></div>
+    ${hit?'<div class="card msg"><b>碰到停損點了！</b><br>網友說：「別怕，一定會漲回來，跌越多越該抱。」</div>':''}
+    <div class="dock row"><button class="sell" id="sell">賣出</button><button id="wait">${hit?'再等等看':'下一天'}</button></div><div id="msg"></div>`);
+    bindHome();
+    on('wait',()=>{if(hit){mistakes++;held++}if(d<path.length-1){d++;draw()}else{note('已經跌到這裡了，現在的虧損很大。按「賣出」看看結果。')}});
+    on('sell',()=>{if(!hit){mistakes++;note('還沒碰到你的停損點。照計畫走，別被小波動嚇出場。');return}
+      const loss=(p-100)*1000;
+      win(`你在 ${px(p)} 賣出，價差虧損 <b class="down">${sign(loss)}</b>（未含手續費和稅）。<br>如果一路抱到 66 元，會是 <b class="down">−34,000</b>。<br><br>${held?'這次你猶豫了 '+held+' 次，虧損因此擴大。':'你照著計畫執行，很好！'}<br><br>停損要在買進「之前」決定。虧 34% 之後，要再漲約 52% 才能回本。股價跳空時，實際成交價可能比停損價更差。`)});
+  }
+  setup();
+}
+
+/* 第6關：分散 */
+function play6(){
+  const N=['雲峰晶片','晨光食品','遠洋航運','大盤 ETF'],w=[100,0,0,0];
+  function draw(){
+    view(head('雞蛋別放同一個籃子')+`<div class="card">分配 <b>10 萬元</b>。一個月後，某家公司會爆出壞消息。<br><b>任務：讓總虧損不超過 10%，而且至少投資 7 萬元。</b></div>
+    <div class="card">${N.map((n,i)=>`<p><b>${n}</b>　<span id="v${i}">${w[i]}</span>%</p><input type="range" min="0" max="100" step="5" value="${w[i]}" data-i="${i}" aria-label="${n}比例">`).join('')}<p id="cash"></p></div>
+    <button class="p w" id="go">確定投資</button><div id="msg"></div>`);
+    bindHome();
+    const upd=()=>{const s=w.reduce((a,b)=>a+b,0);document.getElementById('cash').textContent=`已投資 ${s}%，現金 ${100-s}%`};upd();
+    app.querySelectorAll('input').forEach(r=>r.oninput=()=>{const i=+r.dataset.i,other=w.reduce((a,b)=>a+b,0)-w[i];w[i]=Math.min(+r.value,100-other);r.value=w[i];document.getElementById('v'+i).textContent=w[i];upd()});
+    on('go',()=>{
+      const s=w.reduce((a,b)=>a+b,0);if(s<70){note('投資比例要至少 70%。');return}
+      const bad=Math.floor(Math.random()*3),ret=[4,4,4,-2];ret[bad]=-35;
+      const r=w.reduce((a,x,i)=>a+x*ret[i]/100,0);
+      const table=`<table>${N.map((n,i)=>`<tr><td>${n}（${w[i]}%）</td><td class="${cls(ret[i])}">${ret[i]>0?'+':''}${ret[i]}%</td></tr>`).join('')}<tr><td><b>你的組合</b></td><td class="${cls(r)}"><b>${r>0?'+':''}${r.toFixed(1)}%</b></td></tr></table>`;
+      if(r< -10||Math.max(w[0],w[1],w[2])>30){mistakes++;note(`${N[bad]}出事了！${table}${r< -10?'虧太多了。':'這次運氣好，但單一公司超過 30%，踩到雷會很傷。'}<br>調整比例再試一次（下次出事的公司不一定相同）。`);return}
+      win(`${N[bad]}爆出壞消息！${table}<br>分散投資不能保證賺錢，但能降低單一公司出事的傷害。ETF 一次買一籃子股票，但大盤下跌時它一樣會跌。`);
+    });
+  }
+  draw();
+}
+
+/* 第7關：實戰 */
+function play7(){
+  const DAYS=20,news={2:['晨光食品公布營收成長',0,.04],5:['網路傳言：星河遊戲將被高價收購！',1,.09],8:['公司澄清：收購傳言不實',1,-.1],11:['原物料漲價，食品業獲利受壓',0,-.05],14:['星河遊戲新作下載量亮眼',1,.07],17:['晨光食品宣布配發股利',0,.03]};
+  const S=[{n:'晨光食品',h:[60],q:0},{n:'星河遊戲',h:[40],q:0}];
+  let day=0,cash=100000,costs=0,trades=0,headline='開盤第一天，你有 10 萬元。';
+  const worth=()=>cash+S.reduce((a,s)=>a+s.q*s.h[day],0);
+  function draw(msg){
+    const w=worth();
+    view(head('畢業實戰：20 天')+`<div class="card"><span class="mute">第 ${day+1} / ${DAYS} 天・總資產</span><div class="big ${cls(w-100000)}">$${fmt(w)}</div>現金 $${fmt(cash)}・累積成本 $${fmt(costs)}</div>
+    <div class="card msg">📰 ${headline}</div>
+    ${S.map((s,i)=>{const p=s.h[day],c=day?(p/s.h[day-1]-1)*100:0;return `<div class="card"><b>${s.n}</b> <span class="${cls(c)}">${px(p)}（${c>0?'+':''}${c.toFixed(1)}%）</span>${chart(series(s.h))}<span class="mute">持有 ${s.q} 股</span>
+    <div class="row"><button class="buy" data-b="${i}">買 100 股</button><button class="sell" data-x="${i}" ${s.q?'':'disabled'}>賣 100 股</button></div></div>`}).join('')}
+    <div id="msg"></div><div class="dock"><button class="p w" id="next" style="margin:0">${day<DAYS-1?'下一天 ›':'結算'}</button></div>`);
+    bindHome();if(msg)note(msg);
+    const keep=fn=>{const y=window.scrollY;fn();window.scrollTo(0,y)};
+    app.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const s=S[+b.dataset.b],a=s.h[day]*100,f=fee(a,true);if(a+f>cash){note('現金不夠了。');return}cash-=a+f;costs+=f;s.q+=100;trades++;keep(()=>draw())});
+    app.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const s=S[+b.dataset.x],a=s.h[day]*100,c=fee(a,true)+tax(a);cash+=a-c;costs+=c;s.q-=100;trades++;keep(()=>draw())});
+    on('next',()=>{
+      if(day===DAYS-1)return end();
+      day++;headline='今天沒有重大消息。';
+      S.forEach((s,i)=>{let r=rnd(-.02,.022);const n=news[day];if(n&&n[1]===i){r+=n[2];headline=n[0]}r=Math.max(-.099,Math.min(.099,r));s.h.push(Math.round(s.h[day-1]*(1+r)*20)/20)});
+      draw();
+    });
+  }
+  function end(){
+    const w=worth()-S.reduce((a,s)=>{const v=s.q*s.h[day];return a+(v?fee(v,true)+tax(v):0)},0),r=(w/100000-1)*100;
+    const hold=S.reduce((a,s)=>a+(s.h[day]/s.h[0]-1)*50,0);
+    const stars=1+(r>0?1:0)+(trades>0&&trades<=20?1:0);
+    win(`<table><tr><td>結算資產（扣掉賣出成本）</td><td>$${fmt(w)}</td></tr><tr><td>你的報酬率</td><td class="${cls(r)}">${r.toFixed(2)}%</td></tr><tr><td>兩檔各半、買了不動（未計成本）</td><td class="${cls(hold)}">${hold.toFixed(2)}%</td></tr><tr><td>交易次數</td><td>${trades}</td></tr><tr><td>已付交易成本</td><td>$${fmt(costs)}</td></tr></table><br>星星規則：完成 1 顆，賺錢加 1 顆，有交易且不超過 20 次加 1 顆。<br><br>短短 20 天的輸贏，運氣成分很大。`,stars);
+  }
+  draw();
+}
+
+const LEVELS=[
+ {name:'買下第一筆股票',sub:'張、零股、手續費',play:play1,pages:['<h2>股票是什麼？</h2><p>買股票，就是買下公司的一小部分。公司經營得好，股價可能上漲，也可能發股利；經營不好，你會賠錢。</p>','<h2>怎麼買？</h2><p>台股 <b>1 張 = 1,000 股</b>。不到 1 張叫「零股」。</p><p>股價 58 元，買 1 張要 58,000 元，再加手續費。</p>']},
+ {name:'算清交易成本',sub:'手續費與證交稅',play:play2,pages:['<h2>賺價差沒那麼簡單</h2><p>手續費：買、賣各一次，公定上限 <b>0.1425%</b>。</p><p>證交稅：賣出股票時付 <b>0.3%</b>。</p><p class="mute">本遊戲手續費不打折，整張最低 20 元、零股最低 1 元；各券商實際收費不同。</p>']},
+ {name:'看懂 K 線',sub:'開高低收',play:play3,pages:['<h2>一根 K 線，四個價格</h2><p><b>開盤、最高、最低、收盤</b>。</p><p>粗的部分是開盤到收盤，細線叫影線。</p><p><span class="up">紅：收盤高於開盤</span><br><span class="down">綠：收盤低於開盤</span></p>']},
+ {name:'漲跌停與追高',sub:'10% 限制、防詐騙',play:play4,pages:['<h2>漲跌停</h2><p>台股一般股票，一天最多比前一天收盤價漲或跌 <b>10%</b>。</p><p class="mute">少數情況例外，例如新上市櫃股票的前 5 個交易日。</p>']},
+ {name:'先想好何時認賠',sub:'停損紀律',play:play5,pages:['<h2>停損</h2><p>事先決定「跌到哪裡就賣」，避免小虧拖成大虧。</p><p>難的不是設定，是<b>真的執行</b>。</p>']},
+ {name:'分散風險',sub:'資金配置',play:play6,pages:['<h2>別壓身家在一檔</h2><p>再好的公司都可能出事。把錢分散在不同公司、產業，或用 ETF，並保留現金。</p>']},
+ {name:'畢業實戰',sub:'20 天模擬交易',play:play7,pages:['<h2>用學到的東西操作</h2><p>10 萬元、2 檔股票、20 個交易日。留意新聞，有些消息不一定是真的。</p><p class="mute">每次買賣 100 股零股。為了簡化，遊戲中立即成交。</p>']}
+];
+/* ===== 自由模擬盤 ===== */
+const SK='stockvillage-sim-v1',START=1000000;
+const DEF=[['晨光食品','食品',60,.012,3.2,2],['雲峰晶片','半導體',1180,.022,48,14],['星河遊戲','遊戲',42,.035,1.1,0],['遠洋航運','航運',150,.03,18,8],['青山金控','金融',28,.009,2.1,1.3],['曜光能源','綠能',75,.028,1.8,.8],['安心生醫','生技',210,.038,-2,0],['鐵馬車業','傳產',96,.016,6.5,4],['藍鯨電信','電信',115,.007,5.2,4.5],['飛點雲端','軟體',330,.025,9,3],['新手指數ETF','ETF',100,.01,0,3]];
+let G,tab='course',sel=0,sortBy='def',sub='VOL',side='buy',ordType='mkt',qtyVal=1000;
+const tick=v=>v<10?.01:v<50?.05:v<100?.1:v<500?.5:v<1000?1:5;
+const rn=v=>+(Math.round(v/tick(v))*tick(v)).toFixed(2);
+function gauss(){return (Math.random()+Math.random()+Math.random()-1.5)*2}
+function step(s,shock){
+  const p=s.k[s.k.length-1].c,cap=v=>Math.max(rn(p*.9),Math.min(rn(p*1.1),rn(v)));
+  const o=cap(p*(1+shock*.4+gauss()*s.vol*.4)),c=cap(o*(1+shock*.6+gauss()*s.vol));
+  s.k.push({o,c,h:cap(Math.max(o,c)*(1+Math.random()*s.vol*.7)),l:cap(Math.min(o,c)*(1-Math.random()*s.vol*.7)),v:Math.round((300+Math.random()*700)*(1+Math.abs(shock)*25+Math.abs(c/p-1)*30))});
+  if(s.k.length>90)s.k.shift();
+}
+function newGame(){
+  const stocks=DEF.map(d=>({n:d[0],ind:d[1],vol:d[3],eps:d[4],div:d[5],k:[{o:d[2],h:d[2],l:d[2],c:d[2],v:500}]}));
+  stocks.forEach(s=>{for(let i=0;i<59;i++)step(s,0)});
+  return{day:1,cash:START,stocks,hold:{},orders:[],log:[],news:[{d:1,t:'歡迎來到模擬盤，你有 100 萬元虛擬資金。',tag:'系統'}],queue:[],watch:[0,10],curve:[START],fees:0,wins:0,sells:0,realized:0,divs:0,quiz:0,maxId:1};
+}
+try{const x=JSON.parse(localStorage.getItem(SK));if(x&&x.stocks&&x.stocks.length===DEF.length)G=x}catch(e){}
+if(!G)G=newGame();
+const RK='stockvillage-real-v1';
+let MODE='sim',SIM=G,REAL=null,market_=null,skipLock=false;
+const store=()=>{G.orders=G.orders.filter(o=>o.kind==='limit'||o.kind==='market'||G.hold[o.i]);try{localStorage.setItem(MODE==='real'?RK:SK,JSON.stringify(G))}catch(e){}};
+const isETF=i=>G.stocks[i].ind==='ETF';
+const WHY=['看好公司長期','看到新聞','看技術指標','別人推薦／跟風','只是試試'];
+const KIND={market:'市價',limit:'限價',sl:'停損',tp:'停利'};
+let why=WHY[0];
+/* 台北時間；9:00 前下的單可用當天開盤價，之後只能用下一個交易日 */
+function orderAfter(){const t=new Date(Date.now()+8*3600e3);if(t.getUTCHours()<9)t.setUTCDate(t.getUTCDate()-1);return t.toISOString().slice(0,10)}
+function match(o,b){
+  if(o.kind==='market')return b.o;
+  if(o.kind==='limit'){if(o.sd==='buy'&&b.l<=o.p)return Math.min(b.o,o.p);if(o.sd==='sell'&&b.h>=o.p)return Math.max(b.o,o.p)}
+  if(o.kind==='sl'&&b.l<=o.p)return Math.min(b.o,o.p);
+  if(o.kind==='tp'&&b.h>=o.p)return Math.max(b.o,o.p);
+  return null;
+}
+function execute(o,p,post){
+  const q=o.sd==='sell'?Math.min(o.q,G.hold[o.i]?.q||0):o.q;if(!q)return;
+  const err=fill(o.i,o.sd,q,p,KIND[o.kind],o.why);
+  post(err?`委託失敗（${err}）：${G.stocks[o.i].n}`:`委託成交：${KIND[o.kind]}${o.sd==='buy'?'買進':'賣出'}${G.stocks[o.i].n} ${fmt(q)} 股 @ ${px(p)}`,'成交');
+}
+/* 讀取每日同步資料 */
+async function loadReal(){
+  if(location.protocol==='file:')return;
+  try{const r=await fetch('data/market.json',{cache:'no-store'});if(!r.ok)return;const d=await r.json();if(!d.stocks||!d.stocks.length||!d.stocks.every(x=>x.bars.length))return;market_=d}catch(e){return}
+  let x=null;try{x=JSON.parse(localStorage.getItem(RK))}catch(e){}
+  const date=market_.stocks.map(k=>k.bars[k.bars.length-1].d).sort().pop();
+  if(!x)x={date,cash:START,hold:{},orders:[],log:[],watch:[],curve:[START],fees:0,wins:0,sells:0,realized:0,divs:0,quiz:0,maxId:1,notes:[],codes:market_.stocks.map(k=>k.code)};
+  /* 股票清單改變時，依代號重新對應 */
+  const idx=c=>market_.stocks.findIndex(k=>k.code===c),old=x.codes,hold={};
+  Object.entries(x.hold).forEach(([i,h])=>{const j=idx(old[i]);if(j>=0)hold[j]=h;else x.cash+=h.cost});
+  x.hold=hold;x.orders=x.orders.map(o=>({...o,i:idx(old[o.i])})).filter(o=>o.i>=0);x.watch=x.watch.map(i=>idx(old[i])).filter(i=>i>=0);x.codes=market_.stocks.map(k=>k.code);
+  x.stocks=market_.stocks.map(k=>({n:k.name,code:k.code,ind:k.code.startsWith('00')?'ETF':k.code,vol:0,eps:0,div:0,k:k.bars.length>1?k.bars:[k.bars[0],k.bars[0]]}));
+  REAL=x;const prev=G;G=REAL;const keepMode=MODE;MODE='real';
+  const post=(t,tag)=>x.notes.unshift({d:date,t,tag});
+  const days=[...new Set(market_.stocks.flatMap(k=>k.bars.map(b=>b.d)))].filter(d=>d>x.date).sort();
+  days.forEach(day=>{x.orders=x.orders.filter(o=>{const b=market_.stocks[o.i].bars.find(b=>b.d===day);if(!b||day<=o.after)return true;const p=match(o,b);if(p===null)return o.kind!=='market';execute(o,p,post);return false});x.date=day});
+  if(days.length)x.curve.push(Math.round(assets()));if(x.curve.length>120)x.curve.shift();
+  x.notes.length=Math.min(x.notes.length,30);
+  x.news=x.notes.concat(market_.news||[]);
+  store();G=prev;MODE=keepMode;
+}
+function setMode(m){MODE=m;G=m==='real'?REAL:SIM;sel=0;go('market')}
+const last=i=>G.stocks[i].k[G.stocks[i].k.length-1];
+const chg=i=>{const k=G.stocks[i].k;return(k[k.length-1].c/k[k.length-2].c-1)*100};
+const pct=v=>(v>0?'+':'')+v.toFixed(2)+'%';
+const assets=()=>G.cash+Object.entries(G.hold).reduce((a,[i,h])=>a+h.q*last(i).c,0);
+const sellTax=(i,a)=>Math.floor(a*(G.stocks[i].ind==='ETF'?.001:.003));
+
+/* 成交 */
+function fill(i,sd,q,p,how,reason){
+  const a=p*q,f=fee(a,q<1000),name=G.stocks[i].n;
+  if(sd==='buy'){
+    if(a+f>G.cash)return'現金不足';
+    const h=G.hold[i]||(G.hold[i]={q:0,cost:0});G.cash-=a+f;h.q+=q;h.cost+=a+f;G.fees+=f;
+    G.log.unshift({d:MODE==='real'?G.date.slice(5):'D'+G.day,n:name,sd,q,p,why:how,reason});
+  }else{
+    const h=G.hold[i];if(!h||h.q<q)return'庫存不足';
+    const t=sellTax(i,a),c=h.cost*q/h.q,pl=a-f-t-c;
+    G.cash+=a-f-t;h.q-=q;h.cost-=c;G.fees+=f+t;G.realized+=pl;G.sells++;if(pl>0)G.wins++;
+    if(!h.q)delete G.hold[i];
+    G.log.unshift({d:MODE==='real'?G.date.slice(5):'D'+G.day,n:name,sd,q,p,why:how,pl,reason});
+  }
+  G.log.length=Math.min(G.log.length,60);return'';
+}
+/* 下一天 */
+function nextDay(){
+  G.day++;
+  const sh=G.stocks.map(()=>0),post=(t,tag)=>G.news.unshift({d:G.day,t,tag});
+  G.queue=G.queue.filter(e=>{if(e.d>G.day)return true;sh[e.i]+=e.s;post(`${G.stocks[e.i].n}公告：先前市場傳言不實。`,'澄清');return false});
+  const r=Math.random(),i=Math.floor(Math.random()*10),n=G.stocks[i].n;
+  if(r<.22){const good=Math.random()<.5;sh[i]+=good?.05:-.05;post(`${n}${good?'公布營收優於預期':'公布營收低於預期'}。`,'公告')}
+  else if(r<.34){sh[i]+=.08;G.queue.push({d:G.day+3,i,s:-.09});post(`網路瘋傳：${n}將接獲超級大單！（未經證實）`,'傳言')}
+  else if(r<.42){const good=Math.random()<.5;sh.forEach((_,k)=>sh[k]+=good?.025:-.03);post(good?'國際股市大漲，市場氣氛樂觀。':'國際股市重挫，市場恐慌。','大盤')}
+  G.stocks.forEach((s,k)=>{if(k<10)step(s,sh[k])});
+  const avg=[...Array(10).keys()].reduce((a,k)=>a+chg(k),0)/1000;
+  step(G.stocks[10],avg);
+  if(G.day%20===0)G.stocks.forEach((s,k)=>{if(!s.div||last(k).c<s.div*10)return;const d=s.div,b=last(k);['o','h','l','c'].forEach(x=>b[x]=rn(b[x]-d));
+    const h=G.hold[k];if(h){G.cash+=h.q*d;G.divs+=h.q*d;post(`${s.n}除息，每股配發 ${d} 元，你領到 $${fmt(h.q*d)}。股價同步扣除股利。`,'除息')}});
+  G.orders=G.orders.filter(o=>{const p=match(o,last(o.i));if(p===null)return true;execute(o,p,post);return false});
+  G.news.length=Math.min(G.news.length,40);
+  G.curve.push(Math.round(assets()));if(G.curve.length>120)G.curve.shift();
+  store();
+}
+
+/* 指標 */
+const sma=(c,n)=>c.map((_,i)=>i<n-1?null:c.slice(i-n+1,i+1).reduce((a,b)=>a+b,0)/n);
+const ema=(c,n)=>{let e=c[0];return c.map(v=>e+=(v-e)*2/(n+1))};
+function indicators(k){
+  const c=k.map(b=>b.c);
+  let K=50,D=50;const ks=[],ds=[];
+  k.forEach((b,i)=>{const w=k.slice(Math.max(0,i-8),i+1),h=Math.max(...w.map(x=>x.h)),l=Math.min(...w.map(x=>x.l)),r=h>l?(b.c-l)/(h-l)*100:50;K=K*2/3+r/3;D=D*2/3+K/3;ks.push(K);ds.push(D)});
+  let g=0,ls=0;const rsi=c.map((v,i)=>{if(!i)return 50;const d=v-c[i-1];g+=(Math.max(d,0)-g)/14;ls+=(Math.max(-d,0)-ls)/14;return g+ls?g/(g+ls)*100:50});
+  const e1=ema(c,12),e2=ema(c,26),dif=e1.map((v,i)=>v-e2[i]),dea=ema(dif,9);
+  return{ma5:sma(c,5),ma20:sma(c,20),K:ks,D:ds,rsi,dif,dea};
+}
+function proChart(i){
+  const all=G.stocks[i].k,I=indicators(all),from=Math.max(0,all.length-40),k=all.slice(from),cut=a=>a.slice(from);
+  const W=340,R=46,st=(W-R-4)/k.length,X=j=>2+j*st+st/2,hi=Math.max(...k.map(b=>b.h)),lo=Math.min(...k.map(b=>b.l)),y=v=>18+(hi-v)/((hi-lo)||1)*130;
+  const line=(a,f,col)=>`<polyline fill="none" stroke="${col}" stroke-width="1.2" points="${a.map((v,j)=>v==null?'':X(j)+','+f(v)).join(' ')}"/>`;
+  const rect=(j,y1,h,col)=>`<rect x="${X(j)-st*.34}" y="${y1}" width="${st*.68}" height="${Math.max(1,h)}" fill="${col}"/>`;
+  let o='';for(let n=0;n<4;n++){const v=hi-(hi-lo)*n/3;o+=`<line x1="0" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#1b2330"/><text x="${W-3}" y="${y(v)+3}" text-anchor="end" font-size="10" fill="var(--mute)">${px(v)}</text>`}
+  k.forEach((b,j)=>{const col=b.c>=b.o?'var(--up)':'var(--down)';o+=`<line x1="${X(j)}" x2="${X(j)}" y1="${y(b.h)}" y2="${y(b.l)}" stroke="${col}"/>`+rect(j,y(Math.max(b.o,b.c)),Math.abs(y(b.o)-y(b.c)),col)});
+  o+=line(cut(I.ma5),y,'#f0b429')+line(cut(I.ma20),y,'#59a8ff')+`<text x="4" y="11" font-size="10" fill="#f0b429">MA5</text><text x="34" y="11" font-size="10" fill="#59a8ff">MA20</text>`;
+  const top=162,H=60,base=top+H;let note='';
+  if(sub==='VOL'){const m=Math.max(...k.map(b=>b.v));k.forEach((b,j)=>o+=rect(j,base-b.v/m*H,b.v/m*H,b.c>=b.o?'var(--up)':'var(--down)'));note='成交量：價格變動時有沒有很多人參與。'}
+  else if(sub==='KD'||sub==='RSI'){const f=v=>base-v/100*H,[h1,l1]=sub==='KD'?[80,20]:[70,30];[h1,l1].forEach(v=>o+=`<line x1="0" x2="${W-R}" y1="${f(v)}" y2="${f(v)}" stroke="#303b4d" stroke-dasharray="3 3"/><text x="${W-3}" y="${f(v)+3}" text-anchor="end" font-size="10" fill="var(--mute)">${v}</text>`);
+    o+=sub==='KD'?line(cut(I.K),f,'#f0b429')+line(cut(I.D),f,'#59a8ff'):line(cut(I.rsi),f,'#c792ff');note=sub==='KD'?'KD：常把 80 以上視為偏熱、20 以下視為偏冷（黃 K、藍 D）。':'RSI：常把 70 以上視為偏熱、30 以下視為偏冷。'}
+  else{const d=cut(I.dif),e=cut(I.dea),hs=d.map((v,j)=>v-e[j]),m=Math.max(...d.concat(e,hs).map(Math.abs))||1,f=v=>top+H/2-v/m*H/2;hs.forEach((v,j)=>o+=rect(j,Math.min(f(v),f(0)),Math.abs(f(v)-f(0)),v>=0?'var(--up)':'var(--down)'));o+=line(d,f,'#f0b429')+line(e,f,'#59a8ff');note='MACD：觀察兩條線交叉與柱狀體變化（黃 DIF、藍訊號線）。'}
+  return`<svg viewBox="0 0 ${W} ${top+H+4}" role="img" aria-label="技術分析圖">${o}</svg><div class="seg">${['VOL','KD','RSI','MACD'].map(x=>`<button data-sub="${x}" class="${sub===x?'on':''}">${x}</button>`).join('')}</div><p class="mute">${note} 指標只是參考，不能預測未來。</p>`;
+}
+
+/* 畫面 */
+const TABS=[['course','課程'],['market','行情'],['account','帳戶'],['news','新聞'],['school','學堂']];
+function shell(title,body,dayBtn){
+  document.body.classList.add('hasTabs');app.innerHTML=`<div class="top"><h1>${title}</h1><span class="mute">${MODE==='real'?'資料日 '+G.date:'第 '+G.day+' 日'}</span></div>${tab==='market'||tab==='account'||tab==='news'?`<div class="seg"><button data-mode="sim" class="${MODE==='sim'?'on':''}">虛構模擬</button><button data-mode="real" class="${MODE==='real'?'on':''}">真實台股（每日）</button></div>`:''}${body}
+  <nav class="tabs">${dayBtn&&MODE==='sim'?'<button class="p nd" id="nd">下一個交易日 ›</button>':''}<div>${TABS.map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div></nav>`;
+  app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+  on('nd',()=>{nextDay();redraw()});
+  app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(b.dataset.mode==='real'&&!REAL)return realHelp();setMode(b.dataset.mode)});
+}
+let redraw=()=>{};
+function realHelp(){shell('真實台股','<div class="card"><h2>這裡還沒有行情資料</h2><p><b>直接點開 HTML 檔無法讀取行情。</b>在電腦上請用壓縮檔裡的 start.bat 開啟。</p><p>每日同步版要架在你自己的網站上，由排程在收盤後抓證交所公開資料。照壓縮檔裡的說明設定好，這個分頁就會啟用。</p></div>')}
+function locked(){shell({market:'行情',account:'帳戶'}[tab],`<div class="card"><h2>先完成第 1 關</h2><p>學會「張、零股、手續費」之後，再來這裡下單。</p><button class="p w" id="learn">去上第 1 關</button><button class="w" id="skip">我已經會了，直接解鎖</button></div>`);on('learn',()=>lesson(0));on('skip',()=>{skipLock=true;go(tab)})}
+function go(t){tab=t;current=null;window.scrollTo(0,0);if((t==='market'||t==='account')&&!skipLock&&!save.stars[0]&&!SIM.log.length)return locked();({course:home,market,account,news:newsPage,school})[t]()}
+function rows(ids){return ids.map(i=>{const c=chg(i);return`<button class="q" data-i="${i}"><span><b>${G.stocks[i].n}</b><br><span class="mute">${G.stocks[i].ind}${G.hold[i]?'・持有':''}</span></span><span class="${cls(c)}">${px(last(i).c)}</span><span class="chip ${c>=0?'u':'d'}">${pct(c)}</span></button>`}).join('')}
+function market(){
+  redraw=market;
+  let ids=G.stocks.map((_,i)=>i);
+  if(sortBy==='up')ids.sort((a,b)=>chg(b)-chg(a));
+  if(sortBy==='down')ids.sort((a,b)=>chg(a)-chg(b));
+  if(sortBy==='watch')ids=G.watch;
+  shell('行情',`<div class="stats"><div><span class="mute">${G.stocks[G.stocks.findIndex((_,i)=>isETF(i))]?.n||'ETF'}</span><b class="${G.stocks.some((_,i)=>isETF(i))?cls(chg(G.stocks.findIndex((_,i)=>isETF(i)))):''}">${G.stocks.some((_,i)=>isETF(i))?px(last(G.stocks.findIndex((_,i)=>isETF(i))).c):'—'}</b></div><div><span class="mute">上漲/下跌</span><b><span class="up">${G.stocks.filter((_,i)=>!isETF(i)&&chg(i)>0).length}</span> / <span class="down">${G.stocks.filter((_,i)=>!isETF(i)&&chg(i)<0).length}</span></b></div><div><span class="mute">總資產</span><b>${fmt(assets())}</b></div></div>
+  <div class="seg">${[['def','全部'],['watch','自選'],['up','漲幅榜'],['down','跌幅榜']].map(x=>`<button data-sort="${x[0]}" class="${sortBy===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>
+  ${rows(ids)||'<p class="mute">還沒有自選股，點進個股按 ☆ 加入。</p>'}`,true);
+  app.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{sortBy=b.dataset.sort;market()});
+  bindRows();
+}
+function bindRows(){app.querySelectorAll('.q').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;qtyVal=last(sel).c>500?10:100;window.scrollTo(0,0);stock()})}
+function stock(msg){
+  redraw=()=>stock();
+  const i=sel,s=G.stocks[i],b=last(i),c=chg(i),h=G.hold[i],w=G.watch.includes(i);
+  const pend=G.orders.filter(o=>o.i===i);
+  shell(s.n,`<div class="row"><button id="back">‹ 行情</button><button id="star">${w?'★ 已自選':'☆ 加自選'}</button></div>
+  <div class="card"><div class="big ${cls(c)}">${px(b.c)} <small>${pct(c)}</small></div><span class="mute">${G.stocks[i].code?G.stocks[i].code+'　':''}開 ${px(b.o)}　高 ${px(b.h)}　低 ${px(b.l)}　量 ${fmt(b.v)} 張</span></div>
+  ${proChart(i)}
+  ${MODE==='real'?'':`<div class="stats"><div><span class="mute">EPS</span><b>${s.ind==='ETF'?'—':s.eps}</b></div><div><span class="mute">本益比</span><b>${s.eps>0?(b.c/s.eps).toFixed(1):'—'}</b></div><div><span class="mute">每次配息</span><b>${s.div||'—'}</b></div></div>`}
+  <div class="card"><div class="seg"><button id="sb" class="${side==='buy'?'on':''}">買進</button><button id="ss" class="${side==='sell'?'on':''}">賣出</button></div>
+  <div class="seg"><button id="om" class="${ordType==='mkt'?'on':''}">市價（${MODE==='real'?'下個交易日開盤':'立即'}）</button><button id="ol" class="${ordType==='lim'?'on':''}">限價（掛單）</button></div>
+  <label>股數<input type="number" id="qty" min="1" step="1" value="${qtyVal}" inputmode="numeric"></label>
+  <div class="seg">${[10,100,1000,5000].map(n=>`<button data-n="${n}">${fmt(n)}</button>`).join('')}</div>
+  ${ordType==='lim'?`<label>限價<input type="number" id="lp" step="0.05" value="${px(b.c)}" inputmode="decimal"></label>`:''}
+  <label>這筆交易的理由<select id="why">${WHY.map(x=>`<option ${x===why?'selected':''}>${x}</option>`).join('')}</select></label>
+  <p class="mute" id="est"></p><button class="${side==='buy'?'buy':'sell'} w" id="send">送出${side==='buy'?'買進':'賣出'}</button></div>
+  ${h?`<div class="card">持有 <b>${fmt(h.q)}</b> 股・均價 ${px(h.cost/h.q)}・損益 <b class="${cls(h.q*b.c-h.cost)}">${sign(h.q*b.c-h.cost)}</b>
+  <label>停損價<input type="number" id="sl" step="0.05" value="${px(b.c*.92)}"></label><button class="w" id="setsl">設定停損（全部庫存）</button>
+  <label>停利價<input type="number" id="tp" step="0.05" value="${px(b.c*1.15)}"></label><button class="w" id="settp">設定停利（全部庫存）</button></div>`:''}
+  ${pend.length?`<div class="card"><b>未成交委託</b>${pend.map(orderRow).join('')}</div>`:''}
+  <div id="msg"></div>`,true);
+  const qEl=document.getElementById('qty');
+  const est=()=>{const q=Math.floor(+qEl.value)||0,p=ordType==='lim'?+document.getElementById('lp').value:b.c,a=p*q;qtyVal=q;
+    document.getElementById('est').textContent=`可用現金 $${fmt(G.cash)}。成交金額約 $${fmt(a)}，成本約 $${fmt(q?fee(a,q<1000)+(side==='sell'?sellTax(i,a):0):0)}`};
+  est();qEl.oninput=est;const lp=document.getElementById('lp');if(lp)lp.oninput=est;
+  app.querySelectorAll('[data-n]').forEach(x=>x.onclick=()=>{qEl.value=x.dataset.n;est()});
+  const keep=m=>{const y=window.scrollY;stock(m);window.scrollTo(0,y)};
+  on('back',()=>go('market'));
+  on('star',()=>{G.watch=w?G.watch.filter(x=>x!==i):G.watch.concat(i);store();keep()});
+  app.querySelectorAll('[data-sub]').forEach(x=>x.onclick=()=>{sub=x.dataset.sub;keep()});
+  on('sb',()=>{side='buy';keep()});on('ss',()=>{side='sell';keep()});on('om',()=>{ordType='mkt';keep()});on('ol',()=>{ordType='lim';keep()});
+  document.getElementById('why').onchange=e=>{why=e.target.value};
+  on('send',()=>{
+    const q=Math.floor(+qEl.value),p=ordType==='lim'?rn(+document.getElementById('lp').value):b.c;
+    if(!(q>0)||!(p>0))return note('請輸入正確的股數和價格。');
+    if(ordType==='lim'){if(p>rn(b.c*1.1)||p<rn(b.c*.9))return note('限價要在今天收盤價的 ±10% 內。');G.orders.push({id:G.maxId++,i,sd:side,q,p,kind:'limit',why,after:orderAfter()});store();return keep('已掛單。下一個交易日起，價格碰到限價才成交。')}
+    if(MODE==='real'){if(side==='sell'&&!(G.hold[i]?.q>=q))return note('庫存不足。');G.orders.push({id:G.maxId++,i,sd:side,q,p,kind:'market',why,after:orderAfter()});store();return keep('已送出。資料更新後，以下一個交易日的開盤價成交。')}
+    const err=fill(i,side,q,p,'市價',why);if(err)return note(err+'。');store();keep(`成交！${side==='buy'?'買進':'賣出'} ${fmt(q)} 股 @ ${px(p)}`);
+  });
+  const cond=(kind,id)=>{const p=rn(+document.getElementById(id).value);if(!(p>0)||(kind==='sl'?p>=b.c:p<=b.c))return note(kind==='sl'?'停損價要低於現價。':'停利價要高於現價。');
+    G.orders=G.orders.filter(o=>!(o.i===i&&o.kind===kind));G.orders.push({id:G.maxId++,i,sd:'sell',q:h.q,p,kind,after:orderAfter()});store();keep('條件單已設定。')};
+  on('setsl',()=>cond('sl','sl'));on('settp',()=>cond('tp','tp'));
+  bindCancel(keep);
+  if(msg)note(msg);
+}
+function orderRow(o){return`<div class="od"><span>${G.stocks[o.i].n}・${KIND[o.kind]}${o.sd==='buy'?'買':'賣'} ${fmt(o.q)} 股${o.kind==='market'?'（開盤價）':' @ '+px(o.p)}</span><button data-c="${o.id}">取消</button></div>`}
+function bindCancel(after){app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{G.orders=G.orders.filter(o=>o.id!==+b.dataset.c);store();after()})}
+function review(){const m={};G.log.filter(l=>l.pl!==undefined&&l.reason).forEach(l=>{const x=m[l.reason]||(m[l.reason]=[0,0]);x[0]++;x[1]+=l.pl});
+  const r=Object.entries(m);return r.length?`<table>${r.map(([k,v])=>`<tr><td>${k}（賣出 ${v[0]} 次）</td><td class="${cls(v[1])}">${sign(v[1])}</td></tr>`).join('')}</table>`:'<p class="mute">用市價單或限價單賣出後，這裡會按理由統計損益。</p>'}
+function account(){
+  redraw=account;
+  const a=assets(),r=(a/START-1)*100,mv=a-G.cash,cur=G.curve,hi=Math.max(...cur),lo=Math.min(...cur);
+  let peak=0,dd=0;cur.forEach(v=>{peak=Math.max(peak,v);dd=Math.max(dd,(peak-v)/peak*100)});
+  const pts=cur.map((v,j)=>`${4+j/Math.max(1,cur.length-1)*332},${10+(hi-v)/((hi-lo)||1)*80}`).join(' ');
+  const holds=Object.entries(G.hold);
+  const badges=[['初次成交',G.log.length>0],['獲利了結',G.wins>0],['領到股利',G.divs>0],['分散達人（持有 4 檔）',holds.length>=4],['長期玩家（60 日）',G.day>=60],['資產成長 10%',a>=START*1.1],['學堂答對 10 題',G.quiz>=10],['課程全破',LEVELS.every((_,i)=>save.stars[i])]];
+  shell('帳戶',`<div class="card"><span class="mute">總資產</span><div class="big ${cls(a-START)}">$${fmt(a)}</div><span class="${cls(r)}">${pct(r)}</span><svg viewBox="0 0 340 100" role="img" aria-label="資產曲線"><polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2"/></svg></div>
+  <div class="stats"><div><span class="mute">現金</span><b>${fmt(G.cash)}</b></div><div><span class="mute">持股市值</span><b>${fmt(mv)}</b></div><div><span class="mute">已實現損益</span><b class="${cls(G.realized)}">${sign(G.realized)}</b></div>
+  <div><span class="mute">賣出勝率</span><b>${G.sells?Math.round(G.wins/G.sells*100)+'%':'—'}</b></div><div><span class="mute">最大回撤</span><b>${dd.toFixed(1)}%</b></div><div><span class="mute">累積費稅</span><b>${fmt(G.fees)}</b></div></div>
+  <div class="card"><b>庫存</b>${holds.length?`<table>${holds.map(([i,h])=>{const pl=h.q*last(i).c-h.cost;return`<tr><td>${G.stocks[i].n}<br><span class="mute">${fmt(h.q)} 股・均價 ${px(h.cost/h.q)}・占 ${(h.q*last(i).c/a*100).toFixed(0)}%</span></td><td class="${cls(pl)}">${sign(pl)}<br>${pct(pl/h.cost*100)}</td></tr>`}).join('')}</table>`:'<p class="mute">目前沒有持股。</p>'}</div>
+  <div class="card"><b>委託中</b>${G.orders.map(orderRow).join('')||'<p class="mute">沒有委託。</p>'}</div>
+  <div class="card"><b>成交紀錄</b>${G.log.length?`<table>${G.log.slice(0,15).map(l=>`<tr><td>${l.d} ${l.why}<span class="${l.sd==='buy'?'up':'down'}">${l.sd==='buy'?'買':'賣'}</span> ${l.n}<br><span class="mute">${fmt(l.q)} 股 @ ${px(l.p)}${l.reason?'・'+l.reason:''}</span></td><td class="${cls(l.pl||0)}">${l.pl===undefined?'':sign(l.pl)}</td></tr>`).join('')}</table>`:'<p class="mute">還沒有成交。</p>'}</div>
+  <div class="card"><b>交易檢討：哪種理由比較賺？</b>${review()}</div>
+  <div class="card"><b>成就 ${badges.filter(x=>x[1]).length}/${badges.length}</b><div class="bd">${badges.map(x=>`<span class="${x[1]?'got':''}">${x[0]}</span>`).join('')}</div></div>
+  <button class="w" id="rs">重置這個帳戶</button>`,true);
+  bindCancel(account);
+  let armed=false;on('rs',()=>{if(!armed){armed=true;document.getElementById('rs').textContent='再按一次，清除模擬盤紀錄';return}if(MODE==='real'){try{localStorage.removeItem(RK)}catch(e){}location.reload();return}G=SIM=newGame();store();account()});
+}
+function newsPage(){
+  redraw=newsPage;
+  shell('新聞',(G.news.length?G.news:[{tag:'系統',d:G.date,t:'今天沒有相關消息。'}]).map(n=>`<div class="card"><span class="tag">${n.tag}</span> <span class="mute">${MODE==='real'?n.d:'第 '+n.d+' 日'}</span><p>${esc(n.t)}</p>${/^https:\/\//.test(n.url||'')?`<a href="${esc(n.url)}" target="_blank" rel="noopener">看原文（證交所）</a>`:''}</div>`).join(''),true);
+}
+const GLOSS=[['張','1,000 股。'],['零股','不足 1 張的股票。'],['市價單','不指定價格，以當時市場價格成交。'],['限價單','指定價格，達到該價格或更好才成交。'],['停損','跌到設定價位就賣出，限制虧損。'],['停利','漲到設定價位就賣出，保住獲利。'],['EPS','每股盈餘：公司獲利除以股數。'],['本益比','股價除以 EPS。高低要和同產業比較。'],['除息','公司發現金股利，股價相應扣除。'],['ETF','在交易所買賣的基金，常一次持有一籃子股票。'],['移動平均線','最近幾天收盤價的平均。'],['成交量','某段時間內成交的數量。'],['回撤','資產從高點往下掉的幅度。'],['當沖','同一天買進又賣出，風險很高。'],['融資','借錢買股票，賺賠都會放大。'],['違約交割','成交後沒有按時付款或交股票，會影響信用。']];
+let qz=null;
+function school(msg){
+  redraw=school;
+  if(!qz){const a=Math.floor(Math.random()*GLOSS.length),set=new Set([a]);while(set.size<3)set.add(Math.floor(Math.random()*GLOSS.length));qz={a,o:[...set].sort(()=>Math.random()-.5),done:false}}
+  shell('學堂',`<div class="card"><span class="mute">隨機測驗・累計答對 ${G.quiz} 題</span><p>「${GLOSS[qz.a][1]}」是指？</p>${qz.o.map(k=>`<button class="w${qz.done&&k===qz.a?' p':''}" data-o="${k}">${GLOSS[k][0]}</button>`).join('')}<div id="msg"></div><button class="w" id="nq">下一題</button></div>
+  <h2>名詞字典</h2><div class="card"><table class="gl">${GLOSS.map(g=>`<tr><td><b>${g[0]}</b></td><td>${g[1]}</td></tr>`).join('')}</table></div>`);
+  app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(qz.done)return;if(+b.dataset.o===qz.a){qz.done=true;G.quiz++;store();const y=window.scrollY;school('答對了！');window.scrollTo(0,y)}else{b.disabled=true;note('再想想。')}});
+  on('nq',()=>{qz=null;school()});
+  if(msg)note(msg);
+}
+
+go('course');
+loadReal();
+</script>
+</body>
+</html>
